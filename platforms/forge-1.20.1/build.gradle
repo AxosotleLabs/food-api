@@ -1,0 +1,54 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+apply from: rootProject.file('gradle/platform.gradle')
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+configurations {
+    modCompileOnly
+}
+
+legacyForge {
+    version = project.forge_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file('run')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = rootProject.file('run/server')
+        }
+    }
+    mods {
+        "${rootProject.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${rootProject.mod_id}.refmap.json"
+    config "${rootProject.mod_id}.mixins.json"
+    config "${rootProject.mod_id}.appleskin.mixins.json"
+}
+
+jar {
+    manifest {
+        attributes 'MixinConfigs': "${rootProject.mod_id}.mixins.json,${rootProject.mod_id}.appleskin.mixins.json"
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    modCompileOnly "maven.modrinth:appleskin:${project.appleskin_version}"
+}
+
+configurations.compileOnly.extendsFrom obfuscation.createRemappingConfiguration(configurations.modCompileOnly)
+
+legacyForge.ideSyncTask tasks.named('generateModMetadata')

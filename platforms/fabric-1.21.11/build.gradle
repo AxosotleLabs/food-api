@@ -1,0 +1,30 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+apply from: rootProject.file('gradle/platform.gradle')
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly "maven.modrinth:overflowing-bars:${project.overflowing_bars_version}"
+    modCompileOnly "maven.modrinth:puzzles-lib:${project.puzzles_lib_version}"
+    modCompileOnly "maven.modrinth:appleskin:${project.appleskin_version}"
+}
+
+loom {
+    runs {
+        client {
+            runDir = rootProject.file('run').toString()
+        }
+    }
+}

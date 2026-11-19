@@ -1,0 +1,37 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/platform.gradle')
+
+repositories {
+    maven { url = 'https://cursemaven.com' }
+}
+
+dependencies {
+    compileOnly "curse.maven:overflowing-bars-852662:${project.overflowing_bars_file}"
+    compileOnly "curse.maven:puzzles-lib-495476:${project.puzzles_lib_file}"
+    compileOnly "curse.maven:appleskin-248787:${project.appleskin_file}"
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file('run')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = rootProject.file('run/server')
+        }
+    }
+    mods {
+        "${rootProject.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+neoForge.ideSyncTask tasks.named('generateModMetadata')

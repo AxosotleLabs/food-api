@@ -1,0 +1,26 @@
+package net.axosotle.food_api.register;
+
+import net.axosotle.food_api.FoodApi;
+import net.axosotle.food_api.util.FoodUtil;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+
+public class AttributeRegistries {
+
+    public static final Holder<Attribute> MAX_HUNGER = create("max_hunger",
+            new RangedAttribute(FoodApi.MODID + ":max_hunger", FoodUtil.DEFAULT_FOOD, FoodUtil.MIN_FOOD, FoodUtil.MAX_FOOD).setSyncable(true));
+
+    public static final Holder<Attribute> HUNGER_RATE = create("hunger_rate",
+            new RangedAttribute(FoodApi.MODID + ":hunger_rate", FoodUtil.DEFAULT_RATE, 0, FoodUtil.MAX_RATE).setSyncable(true));
+
+    public static void register() {
+    }
+
+    private static Holder<Attribute> create(String name, Attribute attribute) {
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.fromNamespaceAndPath(FoodApi.MODID, name), attribute);
+    }
+}
