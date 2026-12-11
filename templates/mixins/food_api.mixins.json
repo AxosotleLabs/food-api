@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.axosotle.food_api.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [${mixins}],
+  "client": ["${loader}.GuiMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

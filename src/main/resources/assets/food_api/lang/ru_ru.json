@@ -1,0 +1,8 @@
+{
+  "attribute.name.food_api.max_hunger": "Максимальный голод",
+  "attribute.name.food_api.hunger_rate": "Скорость голода",
+  "attribute.name.food_api.slow_regen_threshold": "Порог медленной регенерации",
+  "attribute.name.food_api.fast_regen_threshold": "Порог быстрой регенерации",
+  "attribute.name.food_api.slow_regen_speed": "Скорость медленной регенерации",
+  "attribute.name.food_api.fast_regen_speed": "Скорость быстрой регенерации"
+}

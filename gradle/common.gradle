@@ -1,0 +1,62 @@
+apply plugin: 'java'
+
+def loader = project.name.substring(project.name.lastIndexOf('-') + 1)
+def javaVersion = Integer.parseInt(project.java_version)
+
+version = rootProject.mod_version
+group = rootProject.mod_group_id
+
+base {
+    archivesName = "${rootProject.mod_id}-${loader}-${project.minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+def mixins = ['FoodDataMixin', 'PlayerMixin']
+def appleSkinMixins = ['HUDOverlayHandlerMixin']
+if (stonecutter.eval(stonecutter.current.version, '>=1.21')) appleSkinMixins += 'OffsetsCacheMixin'
+if (loader == 'fabric') mixins += 'fabric.PlayerAttributesMixin'
+
+def metadataProps = [
+        mod_id                 : rootProject.mod_id,
+        mod_name               : rootProject.mod_name,
+        mod_version            : rootProject.mod_version,
+        mod_license            : rootProject.mod_license,
+        mod_authors            : rootProject.mod_authors,
+        mod_description        : rootProject.mod_description,
+        minecraft_version      : project.minecraft_version,
+        minecraft_version_range: project.minecraft_version_range,
+        loader_version_range   : project.loader_version_range,
+        loader_dependency_range: project.findProperty('loader_dependency_range') ?: '',
+        java_version           : project.java_version,
+        loader                 : loader,
+        mixins                 : mixins.collect { "\"$it\"" }.join(', '),
+        appleskin_mixins       : appleSkinMixins.collect { "\"$it\"" }.join(', '),
+]
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties metadataProps
+    expand metadataProps
+    from rootProject.file('templates/mixins')
+    from rootProject.file("templates/${loader}")
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+tasks.named('processResources', ProcessResources) {
+    exclude 'assets/line_pink.png'
+}
+
+def collectJar = tasks.register('collectJar', Copy) {
+    from(layout.buildDirectory.dir('libs')) {
+        include "*-${project.mod_version}.jar"
+        exclude '*-sources.jar'
+    }
+    into rootProject.layout.projectDirectory.dir('dist')
+}
+tasks.named('build') { finalizedBy collectJar }

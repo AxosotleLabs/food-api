@@ -1,0 +1,8 @@
+{
+  "attribute.name.food_api.max_hunger": "Max Hunger",
+  "attribute.name.food_api.hunger_rate": "Hunger Rate",
+  "attribute.name.food_api.slow_regen_threshold": "Slow Regeneration Threshold",
+  "attribute.name.food_api.fast_regen_threshold": "Fast Regeneration Threshold",
+  "attribute.name.food_api.slow_regen_speed": "Slow Regeneration Speed",
+  "attribute.name.food_api.fast_regen_speed": "Fast Regeneration Speed"
+}

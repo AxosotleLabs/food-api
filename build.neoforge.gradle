@@ -1,0 +1,49 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/common.gradle')
+
+repositories {
+    maven { url = 'https://cursemaven.com' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    compileOnly project.appleskin_dependency
+    if (project.hasProperty('overflowing_bars_dependency')) compileOnly project.overflowing_bars_dependency
+    if (project.hasProperty('puzzles_lib_dependency')) compileOnly project.puzzles_lib_dependency
+    if (project.hasProperty('testMods')) {
+        if (project.testMods != 'obonly') runtimeOnly project.appleskin_dependency
+        if (project.testMods in ['ob', 'obonly']) {
+            if (project.hasProperty('overflowing_bars_dependency')) runtimeOnly project.overflowing_bars_dependency
+            if (project.hasProperty('puzzles_lib_dependency')) runtimeOnly project.puzzles_lib_dependency
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file("run/${project.name}")
+            if (project.hasProperty('quickPlay')) programArguments.addAll('--quickPlaySingleplayer', project.quickPlay)
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = rootProject.file("run/${project.name}/server")
+        }
+    }
+    mods {
+        "${rootProject.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+neoForge.ideSyncTask tasks.named('generateModMetadata')

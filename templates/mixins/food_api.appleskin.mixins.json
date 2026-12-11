@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.axosotle.food_api.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [${appleskin_mixins}]
+}

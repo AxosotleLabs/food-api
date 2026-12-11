@@ -1,0 +1,44 @@
+def obfuscated = stonecutter.eval(stonecutter.current.version, '<26')
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+apply from: rootProject.file('gradle/common.gradle')
+
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+def modDependencies = [project.appleskin_dependency]
+if (project.hasProperty('overflowing_bars_dependency')) modDependencies += project.overflowing_bars_dependency
+if (project.hasProperty('puzzles_lib_dependency')) modDependencies += project.puzzles_lib_dependency
+def testMods = !project.hasProperty('testMods') ? [] : project.testMods == 'ob' ? modDependencies : [project.appleskin_dependency]
+if (project.hasProperty('testMods') && project.hasProperty('cloth_config_dependency')) testMods += project.cloth_config_dependency
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+        modDependencies.each { modCompileOnly it }
+        testMods.each { modLocalRuntime it }
+    } else {
+        implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+        modDependencies.each { compileOnly it }
+        testMods.each { localRuntime it }
+    }
+}
+
+loom {
+    runs {
+        client {
+            runDir = rootProject.file("run/${project.name}").toString()
+        }
+        server {
+            runDir = rootProject.file("run/${project.name}/server").toString()
+        }
+    }
+}
